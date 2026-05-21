@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cursor 入門講座</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <p class="site-header__label">Cursor Tutorial</p>
+      <h1 class="site-header__title">Cursor 入門講座</h1>
+      <p class="site-header__subtitle">VS Code・生成AI経験者向け</p>
+    </div>
+  </header>
+
+  <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="sidebar">
+    目次
+  </button>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="目次">
+      <nav class="toc" aria-label="章一覧">
+        <p class="toc__title">目次</p>
+        <ul>
+          <li><a href="#1-cursor-とは何か">1. Cursor とは何か</a></li>
+          <li><a href="#2-vs-code-からの移行">2. VS Code からの移行</a></li>
+          <li><a href="#3-アプリ型aiとの決定的な違い">3. アプリ型AIとの決定的な違い</a></li>
+          <li><a href="#4-画面と基本操作">4. 画面と基本操作</a></li>
+          <li><a href="#5-3つの使い方">5. 3つの使い方（Chat / Inline / Agent）</a></li>
+          <li><a href="#6-モードの選び方">6. モードの選び方（Ask / Agent / Plan）</a></li>
+          <li><a href="#7-コンテキストの渡し方">7. コンテキストの渡し方</a></li>
+          <li><a href="#8-rulesskillsメモリ">8. Rules・Skills・メモリ</a></li>
+          <li><a href="#9-実践ワークフロー">9. 実践ワークフロー</a></li>
+          <li><a href="#10-よくある勘違いと注意点">10. よくある勘違いと注意点</a></li>
+          <li><a href="#11-次の一歩">11. 次の一歩</a></li>
+          <li><a href="#付録-最初の1週間用チュートリアル課題">付録: 最初の1週間用チュートリアル課題</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="content" id="content">
+      <article>
+        <blockquote>
+          <p><strong>対象読者</strong>: すでにプログラミングをしており、VS Code を日常的に使い、ChatGPT / Claude / Copilot Chat など「アプリで」生成AIを使っている方</p>
+          <p><strong>ゴール</strong>: Cursor を「VS Code + ちょっとAI」ではなく、<strong>コードベース全体を理解する開発環境</strong>として使い始める</p>
+        </blockquote>
+
+        <hr>
+
+        <h2 id="1-cursor-とは何か">1. Cursor とは何か</h2>
+        <p><strong>Cursor</strong> は VS Code をベースにした AI ネイティブなコードエディタです。見た目・ショートカット・拡張機能の多くは VS Code と共通ですが、次の点が本質的に違います。</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>観点</th>
+                <th>VS Code + 拡張</th>
+                <th>Cursor</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>AI の位置づけ</td>
+                <td>プラグイン（補助）</td>
+                <td>エディタの中核</td>
+              </tr>
+              <tr>
+                <td>コードベース理解</td>
+                <td>限定的（選択範囲中心）</td>
+                <td>リポジトリ全体を検索・参照</td>
+              </tr>
+              <tr>
+                <td>変更の適用</td>
+                <td>コピペが多い</td>
+                <td>ファイル編集・ターミナル実行まで一気通貫</td>
+              </tr>
+              <tr>
+                <td>設計の継続性</td>
+                <td>会話ごとにリセットしがち</td>
+                <td>Rules / プロジェクト文脈で一貫</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>一言で言うと</strong>: 「チャットで聞くAI」から「<strong>リポジトリを操作する共同開発者</strong>」へのシフトです。</p>
+
+        <hr>
+
+        <h2 id="2-vs-code-からの移行">2. VS Code からの移行</h2>
+        <h3>2.1 そのまま使えるもの</h3>
+        <ul>
+          <li><strong>キーバインド</strong>（<code>Ctrl+P</code> ファイル検索、<code>Ctrl+Shift+P</code> コマンドパレット など）</li>
+          <li><strong>多くの拡張機能</strong>（言語サポート、テーマ、Linter など）</li>
+          <li><strong>settings.json</strong> の考え方（フォント、保存時フォーマット、タブ幅）</li>
+          <li><strong>Git 操作</strong>（ソース管理パネル、差分表示）</li>
+        </ul>
+        <h3>2.2 最初にやること（5分）</h3>
+        <ol>
+          <li>Cursor をインストールし、普段のプロジェクトフォルダを開く</li>
+          <li>使っていた VS Code 拡張を必要に応じて入れ直す</li>
+          <li><strong>Settings</strong> で AI 関連（モデル、プライバシー）を確認</li>
+          <li>小さなタスク（バグ1件、README 1段落）で Agent を1回試す</li>
+        </ol>
+        <h3>2.3 VS Code ユーザーがつまずきやすい点</h3>
+        <ul>
+          <li><strong>AI パネルが右側に増える</strong> → レイアウトは VS Code と同様にドラッグで調整可能</li>
+          <li><strong>「どのモデルを選ぶか」</strong> → 最初はデフォルト推奨モデルで十分。慣れたら用途別に切り替え</li>
+          <li><strong>変更が複数ファイルに及ぶ</strong> → Git でこまめにコミット／ブランチを切る習慣がより重要になる</li>
+        </ul>
+
+        <hr>
+
+        <h2 id="3-アプリ型aiとの決定的な違い">3. アプリ型AIとの決定的な違い</h2>
+        <p>ChatGPT アプリやブラウザ版 Claude を使っている方にとって、Cursor の価値は次の4点に集約されます。</p>
+        <h3>3.1 コンテキストが「会話」ではなく「リポジトリ」</h3>
+        <p>アプリ型AIでは、毎回コードを貼り付けたり、ファイル構成を説明したりします。<br>
+        Cursor では <strong>開いているワークスペース・@参照・セマンティック検索</strong> により、エージェントが自分で関連ファイルを探します。</p>
+        <h3>3.2 出力が「テキスト」ではなく「差分」</h3>
+        <p>アプリ: 回答をコピー → 該当ファイルに貼る → ビルド → エラー → また貼る<br>
+        Cursor: <strong>直接ファイルを編集</strong>し、ターミナルでビルド・テストまで実行できる（Agent モード）</p>
+        <h3>3.3 インライン補完（Tab）が別物</h3>
+        <p>GitHub Copilot 経験者には馴染みやすい <strong>Cursor Tab</strong>（次の行・複数行の提案）があります。<br>
+        チャットとは別レーンで、<strong>タイピング中に</strong>提案が入ります。</p>
+        <h3>3.4 プロジェクトの「ルール」を永続化できる</h3>
+        <p>「いつも同じ注意を毎回書く」問題を、<strong>Rules</strong>（<code>.cursor/rules</code> や User Rules）で解消できます。<br>
+        チームなら「このリポジトリではこう書く」を共有できます。</p>
+
+        <hr>
+
+        <h2 id="4-画面と基本操作">4. 画面と基本操作</h2>
+        <pre><code>┌─────────────────────────────────────────────────────────────┐
+│  エクスプローラ │        エディタ（コード）        │  AI チャット │
+│  ソース管理    │   ← ここで編集・差分確認          │  Agent/Ask  │
+│  ターミナル    │                                   │             │
+└─────────────────────────────────────────────────────────────┘</code></pre>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>操作</th>
+                <th>目的</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>Ctrl+L</code>（環境により異なる場合あり）</td>
+                <td>チャットを開く</td>
+              </tr>
+              <tr>
+                <td><code>Ctrl+K</code></td>
+                <td>選択範囲に対するインライン編集</td>
+              </tr>
+              <tr>
+                <td><code>Tab</code></td>
+                <td>AI 補完の採用</td>
+              </tr>
+              <tr>
+                <td><code>@</code></td>
+                <td>ファイル・フォルダ・ドキュメントをコンテキストに追加</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <blockquote>
+          <p>ショートカットは OS・キーバインド設定で変わることがあります。<br>
+          <strong>Command Palette</strong>（<code>Ctrl+Shift+P</code>）で「Cursor」と検索すると一覧できます。</p>
+        </blockquote>
+
+        <hr>
+
+        <h2 id="5-3つの使い方">5. 3つの使い方（Chat / Inline / Agent）</h2>
+        <p>VS Code + アプリAI ユーザーが押さえるべきは <strong>3レーン</strong> です。</p>
+        <h3>5.1 Chat（質問・設計・レビュー）</h3>
+        <p><strong>向いていること</strong></p>
+        <ul>
+          <li>「この関数は何をしている？」</li>
+          <li>「この設計のトレードオフは？」</li>
+          <li>PR レビュー観点の列挙</li>
+        </ul>
+        <p><strong>使い方のコツ</strong></p>
+        <ul>
+          <li>質問は具体的に（ファイル名・現象・期待動作）</li>
+          <li>大きな話題は段階に分ける（いきなり「全部リファクタして」は避ける）</li>
+        </ul>
+        <h3>5.2 Inline Edit（<code>Ctrl+K</code>）</h3>
+        <p><strong>向いていること</strong></p>
+        <ul>
+          <li>選択した10〜50行の書き換え</li>
+          <li>リネーム、型追加、コメント整備</li>
+          <li>「このブロックだけ別の書き方に」</li>
+        </ul>
+        <p><strong>アプリAIとの比較</strong><br>
+        → 貼り付け不要。<strong>その場のコード</strong>を直接編集するイメージ。</p>
+        <h3>5.3 Agent（実装・調査・修正）</h3>
+        <p><strong>向いていること</strong></p>
+        <ul>
+          <li>バグ調査（ログを読み、原因ファイルを特定し、修正）</li>
+          <li>新機能のスキャフォールド</li>
+          <li>テスト追加、依存関係の更新</li>
+        </ul>
+        <p><strong>できること（モード・設定により）</strong></p>
+        <ul>
+          <li>ファイルの作成・変更</li>
+          <li>ターミナルコマンドの実行（<code>npm test</code> など）</li>
+          <li>コードベース検索</li>
+        </ul>
+        <p><strong>注意</strong><br>
+        Agent は強力な分、<strong>意図しない広範囲の変更</strong>が起き得ます。<br>
+        → 小さなタスクから始め、Git で巻き戻せる状態を保つ。</p>
+
+        <hr>
+
+        <h2 id="6-モードの選び方">6. モードの選び方（Ask / Agent / Plan）</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>モード</th>
+                <th>いつ使う</th>
+                <th>ファイル変更</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Ask</strong></td>
+                <td>調べる・理解する・方針を聞く</td>
+                <td>しない（読み取り中心）</td>
+              </tr>
+              <tr>
+                <td><strong>Agent</strong></td>
+                <td>実装・修正・コマンド実行</td>
+                <td>する</td>
+              </tr>
+              <tr>
+                <td><strong>Plan</strong></td>
+                <td>大きな機能の設計を先に固める</td>
+                <td>設計後に Agent で実装</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>おすすめの使い分け（経験者向け）</h3>
+        <ol>
+          <li><strong>Plan</strong> で「何をどの順でやるか」を短い計画に落とす</li>
+          <li><strong>Agent</strong> で計画の1ステップずつ実装</li>
+          <li>理解だけ必要なら <strong>Ask</strong>（「触らないで説明して」）</li>
+        </ol>
+        <p>アプリで「長文プロンプトを1回投げる」習慣がある人ほど、<strong>Plan → 小さな Agent タスク</strong> に分けると成功率が上がります。</p>
+
+        <hr>
+
+        <h2 id="7-コンテキストの渡し方">7. コンテキストの渡し方</h2>
+        <p>アプリAIでは「プロンプトの文章量」が成果を左右しがちです。<br>
+        Cursor では <strong>参照の仕方</strong> が成果を左右します。</p>
+        <h3>7.1 <code>@</code> 参照（最重要）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>参照</th>
+                <th>例</th>
+                <th>用途</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>@ファイル</code></td>
+                <td><code>@src/auth/login.ts</code></td>
+                <td>該当実装を議論</td>
+              </tr>
+              <tr>
+                <td><code>@フォルダ</code></td>
+                <td><code>@src/components</code></td>
+                <td>UI 層の一括変更</td>
+              </tr>
+              <tr>
+                <td><code>@Codebase</code></td>
+                <td>全体検索</td>
+                <td>「どこで X している？」</td>
+              </tr>
+              <tr>
+                <td><code>@Docs</code></td>
+                <td>公式ドキュメント</td>
+                <td>ライブラリの正しい API</td>
+              </tr>
+              <tr>
+                <td><code>@Web</code></td>
+                <td>外部検索</td>
+                <td>最新情報・Breaking changes</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>7.2 良い依頼文のテンプレート</h3>
+        <pre><code>## 目的
+（何を達成したいか — 1文）
+
+## 現状
+- 再現手順 / エラーメッセージ
+- 関連ファイル: @path/to/file
+
+## 制約
+- 触ってほしくない範囲
+- 使うべき既存パターン（あれば）
+
+## 完了条件
+- [ ] テストが通る
+- [ ] ○○の挙動になる</code></pre>
+        <p>アプリAIで慣れている「丁寧な前置き」は、Cursor では <strong>@参照 + 完了条件</strong> に置き換えると効率的です。</p>
+
+        <hr>
+
+        <h2 id="8-rulesskillsメモリ">8. Rules・Skills・メモリ</h2>
+        <h3>8.1 Rules（プロジェクトの憲法）</h3>
+        <p><strong>User Rules</strong>: 全プロジェクト共通（例: コミットは明示依頼時のみ）<br>
+        <strong>Project Rules</strong>: <code>.cursor/rules/</code> に置く（例: 「この repo は pnpm」「テストは vitest」）</p>
+        <p>VS Code では README に書いていた運用を、<strong>AI が毎回読む場所</strong>に移せます。</p>
+        <h3>8.2 Skills（再利用可能な手順書）</h3>
+        <p><code>SKILL.md</code> に「PR の作り方」「設定変更の手順」などを書いておくと、<br>
+        エージェントがタスクに応じて手順を参照できます。<br>
+        → アプリの「カスタムGPT的な指示」を、<strong>リポジトリにバージョン管理</strong>できるイメージ。</p>
+        <h3>8.3 メモリ / 学習</h3>
+        <p>Cursor は対話から好みを学習する機能があります。<br>
+        「毎回同じ訂正をする」場合は、Rules に昇格させると安定します。</p>
+
+        <hr>
+
+        <h2 id="9-実践ワークフロー">9. 実践ワークフロー</h2>
+        <h3>ワークフロー A: バグ修正（最短ルート）</h3>
+        <ol>
+          <li>再現手順とエラーログをチャットに貼る</li>
+          <li><code>@関連フォルダ</code> を付ける</li>
+          <li><strong>Ask</strong>: 「原因の仮説を3つ、根拠付きで」（変更なし）</li>
+          <li>納得した仮説だけ <strong>Agent</strong>: 「仮説2を検証して修正。テストまで」</li>
+          <li>差分を確認 → コミット</li>
+        </ol>
+        <h3>ワークフロー B: 小さな機能追加</h3>
+        <ol>
+          <li><strong>Plan</strong>: 変更ファイル一覧と手順（3〜5ステップ）</li>
+          <li><strong>Agent</strong>: ステップ1のみ実装</li>
+          <li>動作確認</li>
+          <li>ステップ2… を繰り返す</li>
+        </ol>
+        <h3>ワークフロー C: レガシーコードの理解</h3>
+        <ol>
+          <li><strong>Ask</strong> + <code>@Codebase</code>: 「認証フローを図解して」</li>
+          <li>必要なら <code>@ファイル</code> を追加して深掘り</li>
+          <li>理解後にのみ <strong>Agent</strong> でリファクタ（範囲を明示）</li>
+        </ol>
+        <h3>VS Code + アプリAI からの移行チェックリスト</h3>
+        <ul class="checklist">
+          <li>毎回フルコードを貼らず <code>@ファイル</code> で足りるか試した</li>
+          <li>1タスク = 1 Agent 依頼に分割した</li>
+          <li>プロジェクトに Rule を1つ書いた（パッケージマネージャ、テストコマンドなど）</li>
+          <li>変更前にブランチを切った</li>
+        </ul>
+
+        <hr>
+
+        <h2 id="10-よくある勘違いと注意点">10. よくある勘違いと注意点</h2>
+        <h3>勘違い1: 「Copilot の上位互換」だけではない</h3>
+        <p>補完（Tab）も強いですが、本質は <strong>エージェントによるリポジトリ操作</strong> です。</p>
+        <h3>勘違い2: アプリAIと同じ長文プロンプトが最適</h3>
+        <p>Cursor では <strong>参照と完了条件</strong> の方が効きます。長文は Plan モード向け。</p>
+        <h3>勘違い3: 全部自動で正しい</h3>
+        <ul>
+          <li>ハルシネーションは起きる（存在しない API、古い書き方）</li>
+          <li><strong>差分レビューは人間の仕事</strong>のまま</li>
+          <li>秘密情報（<code>.env</code>、鍵）は Rules で「コミットしない」と明示</li>
+        </ul>
+        <h3>セキュリティ・プライバシー</h3>
+        <ul>
+          <li>Settings の <strong>Privacy / Data</strong> を確認（学習利用の可否など）</li>
+          <li>会社プロジェクトでは社内ポリシーに合わせる</li>
+          <li>機密リポジトリはオフライン相当の設定や Enterprise プランを検討</li>
+        </ul>
+        <h3>コスト意識</h3>
+        <p>Agent はツール呼び出し・長いコンテキストでトークンを消費します。<br>
+        「調べるだけ」は <strong>Ask</strong>、「実装だけ」は範囲を狭く、が経済的です。</p>
+
+        <hr>
+
+        <h2 id="11-次の一歩">11. 次の一歩</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>レベル</th>
+                <th>やること</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>初日</td>
+                <td>バグ1件を Ask → Agent で直す</td>
+              </tr>
+              <tr>
+                <td>1週間</td>
+                <td><code>.cursor/rules</code> にプロジェクト慣習を1つ書く</td>
+              </tr>
+              <tr>
+                <td>2週間</td>
+                <td>Plan → 段階的 Agent で小機能を1つ ship</td>
+              </tr>
+              <tr>
+                <td>1ヶ月</td>
+                <td>MCP（GitHub、ブラウザ、社内API）を1つ繋ぐ</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>公式ドキュメント</h3>
+        <ul>
+          <li><a href="https://cursor.com/docs" target="_blank" rel="noopener noreferrer">Cursor Docs</a></li>
+          <li><a href="https://cursor.com/changelog" target="_blank" rel="noopener noreferrer">Cursor Changelog</a>（新機能の把握用）</li>
+        </ul>
+        <h3>用語ミニ辞典</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>用語</th>
+                <th>意味</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Composer / Agent</strong></td>
+                <td>複数ファイル・コマンドまで任せる対話型エージェント</td>
+              </tr>
+              <tr>
+                <td><strong>Tab</strong></td>
+                <td>インライン補完</td>
+              </tr>
+              <tr>
+                <td><strong>Rules</strong></td>
+                <td>永続的な指示・規約</td>
+              </tr>
+              <tr>
+                <td><strong>MCP</strong></td>
+                <td>外部ツール（Issue、DB、ブラウザ等）連携プロトコル</td>
+              </tr>
+              <tr>
+                <td><strong>Worktree</strong></td>
+                <td>並列エージェント用の Git 作業ツリー（上級）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <hr>
+
+        <h2 id="付録-最初の1週間用チュートリアル課題">付録: 最初の1週間用チュートリアル課題</h2>
+        <ol>
+          <li><strong>読む</strong>: 既存プロジェクトで <code>@Codebase</code> に「エントリポイントはどこ？」と Ask</li>
+          <li><strong>直す</strong>: 既知の typo / 文言修正を Inline（<code>Ctrl+K</code>）で</li>
+          <li><strong>直す</strong>: 小さなバグを Agent に任せ、差分だけ人間がレビュー</li>
+          <li><strong>書く</strong>: Rule に「テストコマンドは <code>npm test</code>」を追加</li>
+          <li><strong>振り返る</strong>: アプリAIだけのときと比べ、コピペ回数が減ったか記録する</li>
+        </ol>
+
+        <hr>
+
+        <p class="summary"><strong>まとめ</strong>: Cursor は「VS Code にチャットを足したもの」ではなく、<strong>リポジトリをコンテキストに持つ開発環境</strong>です。<br>
+        VS Code の操作感と、アプリAIの対話力の両方を活かしつつ、<strong>@参照・モード分け・Rules・Git</strong> で「貼り付け開発」から一段上の速度に移行できます。</p>
+      </article>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <p>Cursor 入門講座 — VS Code・生成AI経験者向け</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
